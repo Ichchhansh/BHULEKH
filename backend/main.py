@@ -151,6 +151,8 @@ def list_parcels(
     is_disputed: Optional[bool] = None,
     search: Optional[str] = None,
     owner_id: Optional[str] = None,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db)
 ):
     parcels = crud.get_parcels(
@@ -163,7 +165,9 @@ def list_parcels(
         is_for_sale=is_for_sale,
         is_disputed=is_disputed,
         search=search,
-        owner_id=owner_id
+        owner_id=owner_id,
+        offset=offset,
+        limit=limit
     )
     return [map_parcel_public(p) for p in parcels]
 
