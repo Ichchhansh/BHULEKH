@@ -86,3 +86,29 @@ def test_merkle_root_rejects_malformed_leaf_digest():
 
     with pytest.raises(ValueError, match="valid SHA-256"):
         calculate_merkle_root(["not-a-digest"])
+
+
+def test_genesis_requires_zero_previous_hash():
+    timestamp = datetime(2026, 1, 1, 12, 0, 0)
+    block = BhulekhLedgerEngine.create_block(
+        block_index=0, parcel_id="parcel-1", event_type="CREATED",
+        payload={"status": "verified"}, previous_hash="0" * 64,
+        officer_signatures=[], custom_timestamp=timestamp,
+    )
+    block["previous_hash"] = "1" * 64
+    result = BhulekhLedgerEngine.verify_ledger_chain([SimpleNamespace(**block)])
+    assert result["is_valid"] is False
+    assert result["error_type"] == "INVALID_GENESIS_BLOCK"
+
+
+def test_block_header_tampering_is_detected():
+    timestamp = datetime(2026, 1, 1, 12, 0, 0)
+    block = BhulekhLedgerEngine.create_block(
+        block_index=0, parcel_id="parcel-1", event_type="CREATED",
+        payload={"status": "verified"}, previous_hash="0" * 64,
+        officer_signatures=[], custom_timestamp=timestamp,
+    )
+    block["nonce"] += 1
+    result = BhulekhLedgerEngine.verify_ledger_chain([SimpleNamespace(**block)])
+    assert result["is_valid"] is False
+    assert result["error_type"] == "INVALID_BLOCK_HASH"
