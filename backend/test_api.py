@@ -315,3 +315,14 @@ def test_cors_origin_parser_requires_explicit_origins():
 def test_parcel_search_rejects_oversized_filter_values():
     response = client.get("/api/parcels", params={"search": "x" * 101})
     assert response.status_code == 422
+
+
+def test_parcel_boolean_filters_preserve_false_values():
+    listed = client.get("/api/parcels?is_for_sale=true")
+    unlisted = client.get("/api/parcels?is_for_sale=false")
+    assert listed.status_code == 200
+    assert unlisted.status_code == 200
+    assert listed.json()
+    assert unlisted.json()
+    assert all(parcel["is_for_sale"] is True for parcel in listed.json())
+    assert all(parcel["is_for_sale"] is False for parcel in unlisted.json())
