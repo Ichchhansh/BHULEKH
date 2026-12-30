@@ -1,0 +1,41 @@
+from datetime import datetime
+from types import SimpleNamespace
+
+from ledger import BhulekhLedgerEngine, calculate_merkle_root, calculate_sha256
+
+
+def test_sha256_uses_utf8_bytes():
+    assert calculate_sha256("bhulekh") == "4943177b64c74b173b7ac015d60bdf92dd76453141474e09c5eca77a3f4387e4"
+
+
+def test_merkle_root_handles_empty_and_odd_leaf_counts():
+    assert calculate_merkle_root([]) == calculate_sha256("EMPTY_TREE")
+    leaves = [calculate_sha256(value) for value in ("a", "b", "c")]
+    expected = calculate_sha256(calculate_sha256(leaves[0] + leaves[1]) + calculate_sha256(leaves[2] + leaves[2]))
+    assert calculate_merkle_root(leaves) == expected
+
+
+def test_empty_ledger_is_valid():
+    assert BhulekhLedgerEngine.verify_ledger_chain([])["status"] == "EMPTY_LEDGER"
+
+
+def test_created_genesis_block_verifies():
+    block = BhulekhLedgerEngine.create_block(
+        block_index=0, parcel_id="parcel-1", event_type="CREATED",
+        payload={"status": "verified"}, previous_hash="0" * 64,
+        officer_signatures=[], custom_timestamp=datetime(2026, 1, 1, 12, 0, 0),
+    )
+    assert BhulekhLedgerEngine.verify_ledger_chain([SimpleNamespace(**block)])["is_valid"] is True
+
+
+def test_payload_tampering_is_reported():
+    block = BhulekhLedgerEngine.create_block(
+        block_index=0, parcel_id="parcel-1", event_type="CREATED",
+        payload={"status": "verified"}, previous_hash="0" * 64,
+        officer_signatures=[], custom_timestamp=datetime(2026, 1, 1, 12, 0, 0),
+    )
+    altered = dict(block)
+    altered["payload_json"] = '{"status": "tampered"}'
+    result = BhulekhLedgerEngine.verify_ledger_chain([SimpleNamespace(**altered)])
+    assert result["is_valid"] is False
+    assert result["error_type"] == "PAYLOAD_TAMPERED"
