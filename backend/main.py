@@ -263,6 +263,8 @@ def list_applications(
     role: Optional[str] = None,
     status: Optional[str] = None,
     is_breached: Optional[bool] = None,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db)
 ):
     evaluate_and_update_application_slas(db)
@@ -273,17 +275,13 @@ def list_applications(
         query = query.filter(Application.status == status)
     if is_breached is not None:
         query = query.filter(Application.is_sla_breached == is_breached)
-    
-    apps = query.order_by(desc(Application.created_at)).all()
-    
     if role and role not in ["CITIZEN", "ADMIN", "SDM_APPROVER"]:
-        filtered = []
-        for a in apps:
-            curr_stage = next((s for s in a.stages if s.stage_order == a.current_stage_index), None)
-            if curr_stage and curr_stage.assigned_role == role:
-                filtered.append(a)
-        apps = filtered
+        query = query.join(Application.stages).filter(
+            ApplicationStage.stage_order == Application.current_stage_index,
+            ApplicationStage.assigned_role == role,
+        )
 
+    apps = query.order_by(desc(Application.created_at), Application.id).offset(offset).limit(limit).all()
     return [enrich_application(a) for a in apps]
 
 @app.get("/api/applications/{application_id}", response_model=ApplicationDetail)
