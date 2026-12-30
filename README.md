@@ -77,7 +77,17 @@ The application includes an instant **Role Switcher** in the top header to demo 
 
 ---
 
-## 5. Quick Start Instructions
+## 5. API CORS Configuration
+
+The backend allows the local Next.js development origins by default (`http://localhost:3000` and `http://127.0.0.1:3000`). For a deployed frontend, set `CORS_ORIGINS` to a comma-separated list of exact trusted origins before starting FastAPI. Do not use `*` when credentialed requests are enabled. Example:
+
+```bash
+export CORS_ORIGINS="https://your-frontend.example,https://admin.example"
+```
+
+This setting controls browser cross-origin access; it is not an authentication or authorization mechanism.
+
+## 6. Quick Start Instructions
 
 ### Option 1: Single-Command Launch (Recommended)
 ```bash
@@ -109,7 +119,7 @@ npm run dev
 
 ---
 
-## 6. Automated Testing
+## 7. Automated Testing
 
 Run the backend pytest test suite covering API verification, tamper detection, and end-to-end mutation workflow:
 ```bash
