@@ -138,8 +138,10 @@ npm run dev
 
 ## 7. Automated Testing
 
-Run the backend pytest test suite covering API verification, tamper detection, and end-to-end mutation workflow:
+Run the full backend pytest suite from the backend directory. It covers API validation and pagination, CORS behavior, ledger integrity, SLA calculations, currency formatting, and the ownership mutation workflow:
 ```bash
 cd backend
-./venv/bin/pytest test_api.py -v
+python -m pytest -v
 ```
+
+GitHub Actions also type-checks the Next.js frontend with TypeScript.
