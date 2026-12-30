@@ -365,3 +365,14 @@ def test_audit_event_filter_and_limit_are_applied():
     events = client.get("/api/audit-events?entity_id=UP-GZB-IND-00012345")
     assert events.status_code == 200
     assert all(event["entity_id"] == "UP-GZB-IND-00012345" for event in events.json())
+
+
+def test_application_submission_rejects_non_finite_amounts():
+    for value in ("NaN", "Infinity", "-Infinity"):
+        response = client.post("/api/applications", json={
+            "parcel_id": "UP-GZB-IND-00012345",
+            "buyer_name": "Finite Amount Buyer",
+            "declared_value_lakhs": value,
+            "stamp_duty_paid_lakhs": 0,
+        })
+        assert response.status_code == 422
