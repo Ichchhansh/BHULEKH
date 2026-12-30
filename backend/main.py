@@ -33,14 +33,17 @@ app = FastAPI(
 
 # Set CORS_ORIGINS to a comma-separated list of trusted front-end origins
 # in deployment. Local development origins are the safe default.
-CORS_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000",
-    ).split(",")
-    if origin.strip()
-]
+def parse_cors_origins(value: str) -> List[str]:
+    origins = [origin.strip() for origin in value.split(",") if origin.strip()]
+    if "*" in origins:
+        raise ValueError("CORS_ORIGINS must list exact trusted origins; wildcard is not allowed.")
+    return origins
+
+
+CORS_ORIGINS = parse_cors_origins(os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:3000,http://127.0.0.1:3000",
+))
 
 app.add_middleware(
     CORSMiddleware,
