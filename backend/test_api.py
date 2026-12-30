@@ -218,3 +218,25 @@ def test_application_submission_returns_not_found_for_unknown_parcel():
         "stamp_duty_paid_lakhs": 0,
     })
     assert response.status_code == 404
+
+
+def test_application_listing_supports_pagination():
+    payload = {
+        "parcel_id": "UP-GZB-IND-00012345",
+        "buyer_name": "Pagination Buyer",
+        "declared_value_lakhs": 20,
+        "stamp_duty_paid_lakhs": 1,
+    }
+    first_create = client.post("/api/applications", json=payload)
+    second_create = client.post("/api/applications", json={**payload, "buyer_name": "Second Pagination Buyer"})
+    assert first_create.status_code == 200
+    assert second_create.status_code == 200
+
+    first_page = client.get("/api/applications?offset=0&limit=1")
+    second_page = client.get("/api/applications?offset=1&limit=1")
+    assert first_page.status_code == 200
+    assert second_page.status_code == 200
+    assert len(first_page.json()) == 1
+    assert len(second_page.json()) == 1
+    assert first_page.json()[0]["id"] != second_page.json()[0]["id"]
+    assert client.get("/api/applications?limit=501").status_code == 422
