@@ -326,3 +326,24 @@ def test_parcel_boolean_filters_preserve_false_values():
     assert unlisted.json()
     assert all(parcel["is_for_sale"] is True for parcel in listed.json())
     assert all(parcel["is_for_sale"] is False for parcel in unlisted.json())
+
+
+def test_officer_rejection_requires_a_category():
+    response = client.post("/api/applications/APP-2026-GZB-0101/officer-action", json={
+        "action": "REJECT",
+        "officer_id": "officer-1",
+        "officer_name": "Demo Officer",
+        "role": "REVENUE_OFFICER",
+    })
+    assert response.status_code == 422
+
+
+def test_officer_delay_explanation_requires_text():
+    response = client.post("/api/applications/APP-2026-GZB-0101/officer-action", json={
+        "action": "SUBMIT_DELAY_EXPLANATION",
+        "officer_id": "officer-1",
+        "officer_name": "Demo Officer",
+        "role": "REVENUE_OFFICER",
+        "delay_explanation": "   ",
+    })
+    assert response.status_code == 422
