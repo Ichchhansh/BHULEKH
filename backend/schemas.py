@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import List, Optional, Any, Dict, Literal
 import datetime
 
@@ -197,6 +197,14 @@ class OfficerActionRequest(BaseModel):
     rejection_category: Optional[str] = None
     remarks: Optional[str] = None
     delay_explanation: Optional[str] = None
+
+    @model_validator(mode="after")
+    def validate_action_requirements(self):
+        if self.action == "REJECT" and not (self.rejection_category or "").strip():
+            raise ValueError("A rejection category is required for REJECT.")
+        if self.action == "SUBMIT_DELAY_EXPLANATION" and not (self.delay_explanation or "").strip():
+            raise ValueError("A delay explanation is required for SUBMIT_DELAY_EXPLANATION.")
+        return self
 
 class CitizenCorrectionRequest(BaseModel):
     remarks: str = Field(min_length=5, max_length=2000)
