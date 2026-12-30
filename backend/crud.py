@@ -1,5 +1,6 @@
 import datetime
 import json
+import uuid
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, desc
@@ -98,7 +99,7 @@ def create_application(db: Session, applicant_id: str, req: ApplicationCreateReq
     applicant = db.query(User).filter(User.id == applicant_id).first()
     
     now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
-    app_id = f"APP-{now.strftime('%Y')}-{parcel.district[:3].upper()}-{str(db.query(Application).count() + 101).zfill(4)}"
+    app_id = f"APP-{now.strftime('%Y')}-{parcel.district[:3].upper()}-{uuid.uuid4().hex[:8].upper()}"
     
     total_sla_days = sum(cfg["sla_days"] for cfg in STAGE_SLA_CONFIG.values())
     overall_deadline = now + datetime.timedelta(days=total_sla_days)
