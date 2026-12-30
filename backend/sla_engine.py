@@ -1,4 +1,5 @@
 import datetime
+import math
 from typing import Dict, Any, List
 from sqlalchemy.orm import Session
 from models import Application, ApplicationStage, AuditEvent
@@ -68,14 +69,14 @@ def calculate_sla_status(deadline_at: datetime.datetime, completed_at: datetime.
             "is_breached": was_delayed,
             "time_remaining_str": "Completed",
             "hours_remaining": 0,
-            "delay_hours": max(0, int((completed_at - deadline_at).total_seconds() / 3600)) if was_delayed else 0
+            "delay_hours": math.ceil((completed_at - deadline_at).total_seconds() / 3600) if was_delayed else 0
         }
     
     diff = deadline_at - now
     total_seconds = diff.total_seconds()
     
     if total_seconds < 0:
-        overdue_hours = abs(int(total_seconds / 3600))
+        overdue_hours = math.ceil(abs(total_seconds) / 3600)
         overdue_days = overdue_hours // 24
         remaining_hours = overdue_hours % 24
         return {
