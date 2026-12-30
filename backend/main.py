@@ -300,6 +300,8 @@ def submit_new_application(
     applicant_id: str = Query("usr_citizen_1"),
     db: Session = Depends(get_db)
 ):
+    if not crud.get_parcel_by_id(db, req.parcel_id):
+        raise HTTPException(status_code=404, detail="Parcel record not found")
     try:
         app = crud.create_application(db, applicant_id, req)
         return enrich_application(app)
