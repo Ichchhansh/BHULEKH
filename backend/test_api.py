@@ -248,3 +248,8 @@ def test_property_listing_rejects_non_positive_prices():
         json={"is_for_sale": True, "listing_price_lakhs": -5},
     )
     assert response.status_code == 422
+
+
+def test_audit_event_limit_must_be_positive():
+    assert client.get("/api/audit-events?limit=0").status_code == 422
+    assert client.get("/api/audit-events?limit=201").status_code == 422
