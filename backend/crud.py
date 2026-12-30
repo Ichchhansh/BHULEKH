@@ -33,7 +33,9 @@ def get_parcels(
     is_for_sale: Optional[bool] = None,
     is_disputed: Optional[bool] = None,
     search: Optional[str] = None,
-    owner_id: Optional[str] = None
+    owner_id: Optional[str] = None,
+    offset: int = 0,
+    limit: int = 100
 ) -> List[Parcel]:
     query = db.query(Parcel)
     if owner_id:
@@ -65,7 +67,7 @@ def get_parcels(
                 Parcel.state.ilike(s)
             )
         )
-    return query.all()
+    return query.order_by(Parcel.id).offset(offset).limit(limit).all()
 
 def get_parcel_by_id(db: Session, parcel_id: str) -> Optional[Parcel]:
     return db.query(Parcel).filter(Parcel.id == parcel_id).first()
