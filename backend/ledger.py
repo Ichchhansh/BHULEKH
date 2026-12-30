@@ -11,7 +11,15 @@ def calculate_merkle_root(leaf_hashes: List[str]) -> str:
     """Computes standard binary Merkle Root hash from a list of leaf hashes."""
     if not leaf_hashes:
         return calculate_sha256("EMPTY_TREE")
-    
+
+    for index, digest in enumerate(leaf_hashes):
+        try:
+            valid_digest = isinstance(digest, str) and len(digest) == 64 and int(digest, 16) >= 0
+        except ValueError:
+            valid_digest = False
+        if not valid_digest:
+            raise ValueError(f"Merkle leaf at position {index} is not a valid SHA-256 hex digest.")
+
     current_level = list(leaf_hashes)
     while len(current_level) > 1:
         next_level = []
