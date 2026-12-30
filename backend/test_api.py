@@ -279,3 +279,16 @@ def test_officer_action_rejects_unsupported_action_names():
         "role": "REVENUE_OFFICER",
     })
     assert response.status_code == 422
+
+
+def test_citizen_correction_and_appeal_require_meaningful_remarks():
+    correction = client.post(
+        "/api/applications/APP-2026-GZB-0101/citizen-correction",
+        json={"remarks": "no"},
+    )
+    appeal = client.post(
+        "/api/applications/APP-2026-GZB-0101/citizen-appeal",
+        json={"appeal_remarks": "short"},
+    )
+    assert correction.status_code == 422
+    assert appeal.status_code == 422
