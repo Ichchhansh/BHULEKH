@@ -226,6 +226,7 @@ def test_application_listing_supports_pagination():
         "buyer_name": "Pagination Buyer",
         "declared_value_lakhs": 20,
         "stamp_duty_paid_lakhs": 1,
+        "documents": [{"file_name": "registered-deed.pdf"}],
     }
     first_create = client.post("/api/applications", json=payload)
     second_create = client.post("/api/applications", json={**payload, "buyer_name": "Second Pagination Buyer"})
@@ -239,6 +240,7 @@ def test_application_listing_supports_pagination():
     assert len(first_page.json()) == 1
     assert len(second_page.json()) == 1
     assert first_page.json()[0]["id"] != second_page.json()[0]["id"]
+    assert first_create.json()["documents"][0]["id"] != second_create.json()["documents"][0]["id"]
     assert client.get("/api/applications?limit=501").status_code == 422
 
 
