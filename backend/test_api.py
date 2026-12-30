@@ -253,3 +253,19 @@ def test_property_listing_rejects_non_positive_prices():
 def test_audit_event_limit_must_be_positive():
     assert client.get("/api/audit-events?limit=0").status_code == 422
     assert client.get("/api/audit-events?limit=201").status_code == 422
+
+
+def test_application_role_filter_matches_only_current_stage():
+    response = client.post("/api/applications", json={
+        "parcel_id": "UP-GZB-IND-00012345",
+        "buyer_name": "Role Filter Buyer",
+        "declared_value_lakhs": 15,
+        "stamp_duty_paid_lakhs": 0,
+    })
+    assert response.status_code == 200
+    application_id = response.json()["id"]
+
+    revenue = client.get("/api/applications?role=REVENUE_OFFICER")
+    survey = client.get("/api/applications?role=SURVEY_OFFICER")
+    assert application_id in [item["id"] for item in revenue.json()]
+    assert application_id not in [item["id"] for item in survey.json()]
