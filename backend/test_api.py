@@ -240,3 +240,11 @@ def test_application_listing_supports_pagination():
     assert len(second_page.json()) == 1
     assert first_page.json()[0]["id"] != second_page.json()[0]["id"]
     assert client.get("/api/applications?limit=501").status_code == 422
+
+
+def test_property_listing_rejects_non_positive_prices():
+    response = client.post(
+        "/api/parcels/UP-GZB-IND-00012345/toggle-listing",
+        json={"is_for_sale": True, "listing_price_lakhs": -5},
+    )
+    assert response.status_code == 422
