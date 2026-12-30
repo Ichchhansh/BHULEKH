@@ -78,3 +78,11 @@ def test_broken_previous_hash_link_is_rejected():
     ])
     assert result["is_valid"] is False
     assert result["error_type"] == "BROKEN_HASH_CHAIN"
+
+
+
+def test_merkle_root_rejects_malformed_leaf_digest():
+    import pytest
+
+    with pytest.raises(ValueError, match="valid SHA-256"):
+        calculate_merkle_root(["not-a-digest"])
