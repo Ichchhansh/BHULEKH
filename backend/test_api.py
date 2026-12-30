@@ -171,3 +171,25 @@ def test_parcel_listing_rejects_invalid_pagination():
     assert client.get("/api/parcels?limit=0").status_code == 422
     assert client.get("/api/parcels?limit=501").status_code == 422
     assert client.get("/api/parcels?offset=-1").status_code == 422
+
+
+def test_cors_allows_local_frontend_and_rejects_unknown_origin():
+    allowed = client.options(
+        "/api/health",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+    rejected = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert rejected.status_code == 400
+    assert "access-control-allow-origin" not in rejected.headers
