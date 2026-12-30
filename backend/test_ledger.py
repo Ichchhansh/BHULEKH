@@ -39,3 +39,42 @@ def test_payload_tampering_is_reported():
     result = BhulekhLedgerEngine.verify_ledger_chain([SimpleNamespace(**altered)])
     assert result["is_valid"] is False
     assert result["error_type"] == "PAYLOAD_TAMPERED"
+
+
+
+def test_non_sequential_block_index_is_rejected():
+    timestamp = datetime(2026, 1, 1, 12, 0, 0)
+    genesis = BhulekhLedgerEngine.create_block(
+        block_index=0, parcel_id="parcel-1", event_type="CREATED",
+        payload={"status": "verified"}, previous_hash="0" * 64,
+        officer_signatures=[], custom_timestamp=timestamp,
+    )
+    second = BhulekhLedgerEngine.create_block(
+        block_index=2, parcel_id="parcel-1", event_type="UPDATED",
+        payload={"status": "updated"}, previous_hash=genesis["block_hash"],
+        officer_signatures=[], custom_timestamp=timestamp,
+    )
+    result = BhulekhLedgerEngine.verify_ledger_chain([
+        SimpleNamespace(**genesis), SimpleNamespace(**second)
+    ])
+    assert result["is_valid"] is False
+    assert result["error_type"] == "INVALID_BLOCK_INDEX"
+
+
+def test_broken_previous_hash_link_is_rejected():
+    timestamp = datetime(2026, 1, 1, 12, 0, 0)
+    genesis = BhulekhLedgerEngine.create_block(
+        block_index=0, parcel_id="parcel-1", event_type="CREATED",
+        payload={"status": "verified"}, previous_hash="0" * 64,
+        officer_signatures=[], custom_timestamp=timestamp,
+    )
+    second = BhulekhLedgerEngine.create_block(
+        block_index=1, parcel_id="parcel-1", event_type="UPDATED",
+        payload={"status": "updated"}, previous_hash="F" * 64,
+        officer_signatures=[], custom_timestamp=timestamp,
+    )
+    result = BhulekhLedgerEngine.verify_ledger_chain([
+        SimpleNamespace(**genesis), SimpleNamespace(**second)
+    ])
+    assert result["is_valid"] is False
+    assert result["error_type"] == "BROKEN_HASH_CHAIN"

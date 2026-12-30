@@ -120,7 +120,16 @@ class BhulekhLedgerEngine:
 
         for i in range(len(blocks)):
             current = blocks[i]
-            
+
+            # Block positions are part of the chain's canonical ordering.
+            if current.block_index != i:
+                return {
+                    "is_valid": False,
+                    "corrupted_at_index": current.block_index,
+                    "error_type": "INVALID_BLOCK_INDEX",
+                    "details": f"Expected block index {i}, found {current.block_index}."
+                }
+
             # 1. Check previous hash continuity
             if i > 0:
                 prev = blocks[i - 1]
