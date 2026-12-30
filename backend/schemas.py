@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional, Any, Dict
+from typing import List, Optional, Any, Dict, Literal
 import datetime
 
 class UserOut(BaseModel):
@@ -182,7 +182,7 @@ class ApplicationCreateRequest(BaseModel):
     documents: List[Dict[str, Any]] = Field(default_factory=list)
 
 class OfficerActionRequest(BaseModel):
-    action: str
+    action: Literal["APPROVE", "REJECT", "REQUEST_CORRECTION", "SUBMIT_DELAY_EXPLANATION"]
     officer_id: str
     officer_name: str
     role: str
