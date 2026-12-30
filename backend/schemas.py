@@ -191,11 +191,11 @@ class OfficerActionRequest(BaseModel):
     delay_explanation: Optional[str] = None
 
 class CitizenCorrectionRequest(BaseModel):
-    remarks: str
-    new_documents: List[Dict[str, Any]] = []
+    remarks: str = Field(min_length=5, max_length=2000)
+    new_documents: List[Dict[str, Any]] = Field(default_factory=list)
 
 class CitizenAppealRequest(BaseModel):
-    appeal_remarks: str
+    appeal_remarks: str = Field(min_length=10, max_length=2000)
 
 class PropertyListingToggleRequest(BaseModel):
     is_for_sale: bool
