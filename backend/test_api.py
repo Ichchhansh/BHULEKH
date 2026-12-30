@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from main import app
+from main import app, parse_cors_origins
 import seed_data
 
 client = TestClient(app)
@@ -302,3 +302,11 @@ def test_application_submission_rejects_whitespace_only_buyer_name():
         "stamp_duty_paid_lakhs": 0,
     })
     assert response.status_code == 422
+
+
+def test_cors_origin_parser_requires_explicit_origins():
+    assert parse_cors_origins(" https://app.example, ,https://admin.example ") == [
+        "https://app.example", "https://admin.example"
+    ]
+    with pytest.raises(ValueError, match="wildcard"):
+        parse_cors_origins("*")
