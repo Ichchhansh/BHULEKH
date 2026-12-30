@@ -150,7 +150,7 @@ def create_application(db: Session, applicant_id: str, req: ApplicationCreateReq
     for d in req.documents:
         doc_hash = d.get("sha256_hash") or calculate_sha256(f"{d.get('file_name', 'deed.pdf')}:{now.isoformat()}")
         doc = Document(
-            id=f"DOC-{app_id[-4:]}-{doc_index}",
+            id=f"DOC-{app_id}-{doc_index}",
             application_id=app_id,
             parcel_id=req.parcel_id,
             doc_type=d.get("doc_type", "SALE_DEED"),
