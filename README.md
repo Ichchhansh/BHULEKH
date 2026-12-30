@@ -102,6 +102,8 @@ GET /api/parcels?district=Ghaziabad&offset=25&limit=25
 
 The endpoint still returns a JSON array, so existing clients can continue using the default first page.
 
+The application list at GET /api/applications accepts the same offset and limit parameters (default 100, maximum 500). Its ordering is newest first, with application ID as a stable tie-breaker. Role filtering is applied to the active workflow stage before pagination.
+
 ## 6. Quick Start Instructions
 
 ### Option 1: Single-Command Launch (Recommended)
