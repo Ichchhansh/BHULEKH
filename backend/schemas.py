@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional, Any, Dict
 import datetime
 
@@ -172,14 +172,14 @@ class ApplicationDetail(ApplicationSummary):
         from_attributes = True
 
 class ApplicationCreateRequest(BaseModel):
-    parcel_id: str
-    buyer_name: str
+    parcel_id: str = Field(min_length=1, max_length=100)
+    buyer_name: str = Field(min_length=2, max_length=120)
     buyer_masked_aadhaar: str = "XXXX-XXXX-9841"
     buyer_phone_masked: str = "+91 98XXX-XX991"
     transfer_type: str = "SALE_DEED_MUTATION"
-    declared_value_lakhs: float
-    stamp_duty_paid_lakhs: float
-    documents: List[Dict[str, Any]] = []
+    declared_value_lakhs: float = Field(gt=0)
+    stamp_duty_paid_lakhs: float = Field(ge=0)
+    documents: List[Dict[str, Any]] = Field(default_factory=list)
 
 class OfficerActionRequest(BaseModel):
     action: str
