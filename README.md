@@ -1,7 +1,9 @@
 # BHULEKH LEDGER (भूलेख लेज़र)
 ### Verifiable Digital Land Governance & Sovereign Ownership Infrastructure
 
-A secure, parcel-centric, permissioned blockchain-backed digital land governance and ownership management platform prototype designed for the Indian administrative and statutory land governance ecosystem.
+A parcel-centric, blockchain-backed digital land governance and ownership management prototype designed for the Indian administrative and statutory land governance ecosystem.
+
+> **Prototype notice:** This repository is an educational demonstration with fictional records and simulated roles/signatures. The current API does not implement production identity verification or role-based authorization. Do not deploy it with real citizen data or expose its mutation/demo-reset endpoints to an untrusted network. A real deployment requires authenticated identities, server-side authorization for every action, protected document storage, audit controls, and a security review.
 
 ---
 
