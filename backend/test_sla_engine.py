@@ -41,3 +41,19 @@ def test_active_stage_past_deadline_reports_overdue():
     assert result["status"] == "SLA_BREACHED"
     assert result["is_breached"] is True
     assert result["delay_hours"] >= 27
+
+
+def test_partial_hour_overdue_is_not_reported_as_zero_hours():
+    deadline = datetime.utcnow() - timedelta(minutes=30)
+    result = calculate_sla_status(deadline)
+    assert result["status"] == "SLA_BREACHED"
+    assert result["delay_hours"] == 1
+    assert result["time_remaining_str"] == "Overdue by 0d 1h"
+
+
+def test_partial_hour_completion_delay_rounds_up():
+    deadline = datetime.utcnow() - timedelta(hours=1)
+    completed = deadline + timedelta(minutes=30)
+    result = calculate_sla_status(deadline, completed_at=completed)
+    assert result["status"] == "COMPLETED_DELAYED"
+    assert result["delay_hours"] == 1
