@@ -1,4 +1,5 @@
 import pytest
+from datetime import datetime
 from fastapi.testclient import TestClient
 from main import app, parse_cors_origins
 import seed_data
@@ -376,3 +377,10 @@ def test_application_submission_rejects_non_finite_amounts():
             "stamp_duty_paid_lakhs": 0,
         })
         assert response.status_code == 422
+
+
+def test_health_response_includes_timezone_aware_timestamp():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    timestamp = datetime.fromisoformat(response.json()["timestamp"])
+    assert timestamp.tzinfo is not None
