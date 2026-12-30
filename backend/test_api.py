@@ -310,3 +310,8 @@ def test_cors_origin_parser_requires_explicit_origins():
     ]
     with pytest.raises(ValueError, match="wildcard"):
         parse_cors_origins("*")
+
+
+def test_parcel_search_rejects_oversized_filter_values():
+    response = client.get("/api/parcels", params={"search": "x" * 101})
+    assert response.status_code == 422
