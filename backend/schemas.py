@@ -199,7 +199,7 @@ class CitizenAppealRequest(BaseModel):
 
 class PropertyListingToggleRequest(BaseModel):
     is_for_sale: bool
-    listing_price_lakhs: Optional[float] = None
+    listing_price_lakhs: Optional[float] = Field(default=None, gt=0)
 
 class AuditEventOut(BaseModel):
     id: int
