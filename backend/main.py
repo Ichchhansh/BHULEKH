@@ -404,7 +404,7 @@ def reset_tamper_demo():
 @app.get("/api/audit-events", response_model=List[AuditEventOut])
 def get_audit_events(
     entity_id: Optional[str] = None,
-    limit: int = Query(50, le=200),
+    limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db)
 ):
     query = db.query(AuditEvent)
