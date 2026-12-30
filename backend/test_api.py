@@ -208,3 +208,13 @@ def test_application_submission_rejects_invalid_amounts_and_buyer_name():
     for payload in (zero_value, negative_duty, empty_buyer):
         response = client.post("/api/applications", json=payload)
         assert response.status_code == 422
+
+
+def test_application_submission_returns_not_found_for_unknown_parcel():
+    response = client.post("/api/applications", json={
+        "parcel_id": "parcel-does-not-exist",
+        "buyer_name": "Valid Buyer",
+        "declared_value_lakhs": 10,
+        "stamp_duty_paid_lakhs": 0,
+    })
+    assert response.status_code == 404
