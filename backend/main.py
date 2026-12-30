@@ -145,15 +145,15 @@ def map_parcel_detail(p: Parcel) -> Dict[str, Any]:
 
 @app.get("/api/parcels", response_model=List[ParcelPublicOut])
 def list_parcels(
-    state: Optional[str] = None,
-    district: Optional[str] = None,
-    tehsil: Optional[str] = None,
-    village: Optional[str] = None,
-    land_use: Optional[str] = None,
+    state: Optional[str] = Query(None, max_length=80),
+    district: Optional[str] = Query(None, max_length=80),
+    tehsil: Optional[str] = Query(None, max_length=80),
+    village: Optional[str] = Query(None, max_length=100),
+    land_use: Optional[str] = Query(None, max_length=40),
     is_for_sale: Optional[bool] = None,
     is_disputed: Optional[bool] = None,
-    search: Optional[str] = None,
-    owner_id: Optional[str] = None,
+    search: Optional[str] = Query(None, max_length=100),
+    owner_id: Optional[str] = Query(None, max_length=100),
     offset: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db)
