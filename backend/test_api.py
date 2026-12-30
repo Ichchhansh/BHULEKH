@@ -347,3 +347,19 @@ def test_officer_delay_explanation_requires_text():
         "delay_explanation": "   ",
     })
     assert response.status_code == 422
+
+
+def test_user_role_filter_returns_only_matching_users():
+    response = client.get("/api/users?role=CITIZEN")
+    assert response.status_code == 200
+    assert response.json()
+    assert all(user["role"] == "CITIZEN" for user in response.json())
+
+
+def test_audit_event_filter_and_limit_are_applied():
+    limited = client.get("/api/audit-events?limit=1")
+    assert limited.status_code == 200
+    assert len(limited.json()) <= 1
+    events = client.get("/api/audit-events?entity_id=UP-GZB-IND-00012345")
+    assert events.status_code == 200
+    assert all(event["entity_id"] == "UP-GZB-IND-00012345" for event in events.json())
