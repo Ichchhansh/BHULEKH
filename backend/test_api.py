@@ -384,3 +384,8 @@ def test_health_response_includes_timezone_aware_timestamp():
     assert response.status_code == 200
     timestamp = datetime.fromisoformat(response.json()["timestamp"])
     assert timestamp.tzinfo is not None
+
+
+def test_unknown_parcel_detail_returns_not_found():
+    response = client.get("/api/parcels/parcel-that-does-not-exist")
+    assert response.status_code == 404
