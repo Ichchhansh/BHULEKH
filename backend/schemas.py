@@ -177,8 +177,8 @@ class ApplicationCreateRequest(BaseModel):
     buyer_masked_aadhaar: str = "XXXX-XXXX-9841"
     buyer_phone_masked: str = "+91 98XXX-XX991"
     transfer_type: str = "SALE_DEED_MUTATION"
-    declared_value_lakhs: float = Field(gt=0)
-    stamp_duty_paid_lakhs: float = Field(ge=0)
+    declared_value_lakhs: float = Field(gt=0, allow_inf_nan=False)
+    stamp_duty_paid_lakhs: float = Field(ge=0, allow_inf_nan=False)
     documents: List[Dict[str, Any]] = Field(default_factory=list)
 
     @field_validator("parcel_id", "buyer_name")
@@ -215,7 +215,7 @@ class CitizenAppealRequest(BaseModel):
 
 class PropertyListingToggleRequest(BaseModel):
     is_for_sale: bool
-    listing_price_lakhs: Optional[float] = Field(default=None, gt=0)
+    listing_price_lakhs: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False)
 
 class AuditEventOut(BaseModel):
     id: int
