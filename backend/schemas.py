@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional, Any, Dict, Literal
 import datetime
 
@@ -180,6 +180,14 @@ class ApplicationCreateRequest(BaseModel):
     declared_value_lakhs: float = Field(gt=0)
     stamp_duty_paid_lakhs: float = Field(ge=0)
     documents: List[Dict[str, Any]] = Field(default_factory=list)
+
+    @field_validator("parcel_id", "buyer_name")
+    @classmethod
+    def reject_blank_identifiers(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Value must not be blank.")
+        return cleaned
 
 class OfficerActionRequest(BaseModel):
     action: Literal["APPROVE", "REJECT", "REQUEST_CORRECTION", "SUBMIT_DELAY_EXPLANATION"]
