@@ -193,3 +193,18 @@ def test_cors_allows_local_frontend_and_rejects_unknown_origin():
     )
     assert rejected.status_code == 400
     assert "access-control-allow-origin" not in rejected.headers
+
+
+def test_application_submission_rejects_invalid_amounts_and_buyer_name():
+    base = {
+        "parcel_id": "UP-GZB-IND-00012345",
+        "buyer_name": "Valid Buyer",
+        "declared_value_lakhs": 85.0,
+        "stamp_duty_paid_lakhs": 5.95,
+    }
+    zero_value = {**base, "declared_value_lakhs": 0}
+    negative_duty = {**base, "stamp_duty_paid_lakhs": -1}
+    empty_buyer = {**base, "buyer_name": " "}
+    for payload in (zero_value, negative_duty, empty_buyer):
+        response = client.post("/api/applications", json=payload)
+        assert response.status_code == 422
