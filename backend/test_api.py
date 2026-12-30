@@ -292,3 +292,13 @@ def test_citizen_correction_and_appeal_require_meaningful_remarks():
     )
     assert correction.status_code == 422
     assert appeal.status_code == 422
+
+
+def test_application_submission_rejects_whitespace_only_buyer_name():
+    response = client.post("/api/applications", json={
+        "parcel_id": "UP-GZB-IND-00012345",
+        "buyer_name": "   ",
+        "declared_value_lakhs": 10,
+        "stamp_duty_paid_lakhs": 0,
+    })
+    assert response.status_code == 422
