@@ -269,3 +269,13 @@ def test_application_role_filter_matches_only_current_stage():
     survey = client.get("/api/applications?role=SURVEY_OFFICER")
     assert application_id in [item["id"] for item in revenue.json()]
     assert application_id not in [item["id"] for item in survey.json()]
+
+
+def test_officer_action_rejects_unsupported_action_names():
+    response = client.post("/api/applications/APP-2026-GZB-0101/officer-action", json={
+        "action": "DELETE_APPLICATION",
+        "officer_id": "officer-1",
+        "officer_name": "Demo Officer",
+        "role": "REVENUE_OFFICER",
+    })
+    assert response.status_code == 422
