@@ -153,3 +153,21 @@ def test_application_workflow_approval_to_block_minting():
     p_res = client.get("/api/parcels/UP-GZB-IND-00012345")
     assert p_res.status_code == 200
     assert p_res.json()["current_owner_name"] == "Siddharth Malhotra"
+
+
+def test_parcel_listing_pagination_is_stable():
+    first = client.get("/api/parcels?offset=0&limit=2")
+    second = client.get("/api/parcels?offset=2&limit=2")
+    assert first.status_code == 200
+    assert second.status_code == 200
+    first_ids = [parcel["id"] for parcel in first.json()]
+    second_ids = [parcel["id"] for parcel in second.json()]
+    assert len(first_ids) == 2
+    assert len(second_ids) == 2
+    assert set(first_ids).isdisjoint(second_ids)
+
+
+def test_parcel_listing_rejects_invalid_pagination():
+    assert client.get("/api/parcels?limit=0").status_code == 422
+    assert client.get("/api/parcels?limit=501").status_code == 422
+    assert client.get("/api/parcels?offset=-1").status_code == 422
