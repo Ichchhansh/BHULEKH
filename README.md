@@ -73,7 +73,7 @@ The application includes an instant **Role Switcher** in the top header to demo 
 - **Frontend**: Next.js 14, React 18, Tailwind CSS, Lucide Icons, Leaflet GIS, React-Leaflet
 - **Backend**: Python 3.13, FastAPI, SQLAlchemy, SQLite (PostGIS-compatible schema)
 - **Cryptography**: Standard SHA-256, Merkle Tree Root Computation, Simulated X.509 NIC DSC Digital Signatures
-- **Architecture**: REST API with complete CORS enablement and automatic schema validation
+- **Architecture**: REST API with configurable CORS origin allowlist and automatic schema validation
 
 ---
 
@@ -86,6 +86,19 @@ export CORS_ORIGINS="https://your-frontend.example,https://admin.example"
 ```
 
 This setting controls browser cross-origin access; it is not an authentication or authorization mechanism.
+
+### Parcel listing pagination
+
+`GET /api/parcels` supports `offset` and `limit` query parameters. The default page size is 100 records; `limit` must be between 1 and 500 and `offset` cannot be negative. Results use parcel ID ordering so adjacent pages remain deterministic.
+
+Examples:
+
+```text
+GET /api/parcels?offset=0&limit=25
+GET /api/parcels?district=Ghaziabad&offset=25&limit=25
+```
+
+The endpoint still returns a JSON array, so existing clients can continue using the default first page.
 
 ## 6. Quick Start Instructions
 
